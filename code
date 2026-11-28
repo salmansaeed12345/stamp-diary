@@ -1,0 +1,105 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+int stamp_maker(string str) {
+
+    int stamp = 0;
+
+    for (int i = 0; i < str.length(); i++) {
+
+        char c = str[i];
+
+        stamp += c * 1000;
+    }
+
+    return stamp;
+}
+
+int data_inputs() {
+
+    string sentence;
+    int day;
+    string month;
+    int year;
+
+    int stamp_array[10] = {};
+    string dates_array[10];
+    string sentence_array[10];
+
+    int consent;
+    int count = 0;
+
+    const int max = 10;
+
+    for (int i = 0; i < max; i++) {
+
+        cout << "\nEnter today's date:\n";
+        
+        cout << "Day: ";
+        cin >> day;
+
+        cout << "Month: ";
+        cin >> month;
+
+        cout << "Year: ";
+        cin >> year;
+
+        dates_array[i] = to_string(day) + " " + month + " " + to_string(year);
+
+        cin.ignore(1000, '\n');
+
+        cout << "\nGive the sentence to be sealed: ";
+
+        getline(cin, sentence);
+
+        sentence_array[i] = sentence;
+
+        stamp_array[i] = stamp_maker(sentence);
+
+        count++;
+
+        cout << "\nYour sentence stamp is: " << stamp_array[i] << endl;
+
+        cout << "\nDo you want to proceed and add another sentence? ";
+        cout << "\nType 1 to proceed and 0 to end: ";
+
+        cin >> consent;
+
+        cin.ignore(1000, '\n');
+
+        if (consent == 0) {
+            break;
+        }
+
+        else if (consent != 1) {
+            cout << "Invalid choice. Ending program.\n";
+            break;
+        }
+    }
+
+    cout << "\n========== SEALED RECORDS ==========\n";
+
+    for (int i = 0; i < count; i++) {
+
+        cout << "\nRecord number: " << i + 1;
+
+        cout << "\nDate: " << dates_array[i];
+
+        cout << "\nSentence: " << sentence_array[i];
+
+        cout << "\nStamp: " << stamp_array[i];
+
+        cout << "\n------------------------------------\n";
+    }
+
+    return count;
+}
+
+int main() {
+
+    data_inputs();
+
+    return 0;
+}
