@@ -17,6 +17,8 @@ void displayAll(string dates[], string texts[],
 bool verifyDiary(string dates[], string texts[],      
     unsigned int seals[], unsigned int prevSeals[],int count);  // Prototype to verify the seals in the diary
 
+void tamperEntry(string texts[], int count); // Prototype to tamper with the content of the diary
+
 // MAIN FUNCTION
 
 int main() {
@@ -99,7 +101,7 @@ int main() {
             break;
         case 4:
 
-            cout << "\nTampering will be implemented in Task 4.\n";
+            tamperEntry(texts, count);
 
             break;
 
@@ -266,4 +268,36 @@ bool verifyDiary(string dates[], string texts[],                        // Array
     }
 
     return true;                                                        // All entries passed both checks
+}
+
+// TASK 4: TAMPER FUNCTION
+
+void tamperEntry(string texts[], int count) {                           // Only the texts array is modified
+
+    if (count == 0) {                                                   // Nothing to tamper with yet
+        cout << "\nNo records available to tamper with.\n";
+        return;                                                         // Leave the function
+    }
+
+    int entryNo;                                                        // Entry number chosen by the user
+    cout << "\nEnter entry number to tamper (1 to " << count << "): ";   // Ask which entry to edit
+    cin >> entryNo;                                                     // Read the entry number
+
+    if (cin.fail() || entryNo < 1 || entryNo > count) {                 // Validate the index
+        cin.clear();                                                    // Reset cin if the input was not a number
+        cin.ignore(1000, '\n');                                         // Throw away the bad input
+        cout << "\nInvalid entry number!\n";
+        return;                                                         // Leave the function
+    }
+
+    cin.ignore(1000, '\n');                                             // Clear the leftover newline before getline
+
+    string newText;                                                     // Replacement sentence
+    cout << "Enter the new (tampered) sentence: ";                      // Ask for the new text
+    getline(cin, newText);                                              // Read the full line
+
+    texts[entryNo - 1] = newText;                                       // Overwrite the text only; seals stay unchanged
+
+    cout << "\nEntry " << entryNo << " has been tampered with.\n";      // Confirm the change
+    cout << "Now run option 3 (Verify) to see which entry is flagged.\n";
 }
