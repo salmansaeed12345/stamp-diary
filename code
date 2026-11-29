@@ -3,80 +3,108 @@
 #include <string>
 using namespace std;
 
-int stamp_maker(string str) {
+// Replace this with the actual sum of the last 4 digits
+// of every team member's ID.
+const unsigned int GROUP_SEED = 1234;
 
-    int stamp = 0;
+const int MAX = 10;
+
+
+// TASK 1: SEAL FUNCTION
+
+unsigned int stamp_maker(string str, unsigned int seed) {
+
+    unsigned int stamp = seed;
 
     for (int i = 0; i < str.length(); i++) {
 
         char c = str[i];
 
-        stamp += c * 1000;
+        stamp = (stamp * 31 + c) % 1000003;
     }
 
     return stamp;
 }
 
-int data_inputs() {
 
+// TASK 2: ADD ENTRY FUNCTION
+
+void addEntry(string dates[], string texts[],
+              unsigned int seals[], unsigned int prevSeals[],
+              int &count) {
+
+    if (count >= MAX) {
+        cout << "\nDiary is full! Cannot add more entries.\n";
+        return;
+    }
+
+    string date;
     string sentence;
+
+    cout << "\nEnter today's date:\n";
+
+    cout << "Day: ";
     int day;
+    cin >> day;
+
+    cout << "Month: ";
     string month;
+    cin >> month;
+
+    cout << "Year: ";
     int year;
+    cin >> year;
 
-    int stamp_array[10] = {};
-    string dates_array[10];
-    string sentence_array[10];
+    date = to_string(day) + " " + month + " " + to_string(year);
 
-    int consent;
-    int count = 0;
+    cin.ignore(1000, '\n');
 
-    const int max = 10;
+    cout << "\nGive the sentence to be sealed: ";
+    getline(cin, sentence);
 
-    for (int i = 0; i < max; i++) {
 
-        cout << "\nEnter today's date:\n";
-        
-        cout << "Day: ";
-        cin >> day;
+    // First entry has previous seal = 0
+    if (count == 0) {
+        prevSeals[count] = 0;
+    }
 
-        cout << "Month: ";
-        cin >> month;
+    // Other entries use the previous entry's seal
+    else {
+        prevSeals[count] = seals[count - 1];
+    }
 
-        cout << "Year: ";
-        cin >> year;
 
-        dates_array[i] = to_string(day) + " " + month + " " + to_string(year);
+    dates[count] = date;
+    texts[count] = sentence;
 
-        cin.ignore(1000, '\n');
 
-        cout << "\nGive the sentence to be sealed: ";
+    // Combining date, sentence and previous seal
+    string combined = dates[count] + texts[count]
+                      + to_string(prevSeals[count]);
 
-        getline(cin, sentence);
+    seals[count] = stamp_maker(combined, GROUP_SEED);
 
-        sentence_array[i] = sentence;
 
-        stamp_array[i] = stamp_maker(sentence);
+    cout << "\nYour sentence has been sealed successfully!\n";
 
-        count++;
+    cout << "Previous Seal: " << prevSeals[count] << endl;
 
-        cout << "\nYour sentence stamp is: " << stamp_array[i] << endl;
+    cout << "Your Sentence Stamp: " << seals[count] << endl;
 
-        cout << "\nDo you want to proceed and add another sentence? ";
-        cout << "\nType 1 to proceed and 0 to end: ";
 
-        cin >> consent;
+    count++;
+}
 
-        cin.ignore(1000, '\n');
 
-        if (consent == 0) {
-            break;
-        }
+// DISPLAY ALL ENTRIES FUNCTION
 
-        else if (consent != 1) {
-            cout << "Invalid choice. Ending program.\n";
-            break;
-        }
+void displayAll(string dates[], string texts[],
+                unsigned int seals[], unsigned int prevSeals[],
+                int count) {
+
+    if (count == 0) {
+        cout << "\nNo records available.\n";
+        return;
     }
 
     cout << "\n========== SEALED RECORDS ==========\n";
@@ -85,21 +113,117 @@ int data_inputs() {
 
         cout << "\nRecord number: " << i + 1;
 
-        cout << "\nDate: " << dates_array[i];
+        cout << "\nDate: " << dates[i];
 
-        cout << "\nSentence: " << sentence_array[i];
+        cout << "\nSentence: " << texts[i];
 
-        cout << "\nStamp: " << stamp_array[i];
+        cout << "\nPrevious Seal: " << prevSeals[i];
+
+        cout << "\nStamp: " << seals[i];
 
         cout << "\n------------------------------------\n";
     }
-
-    return count;
 }
+
+
+// MAIN FUNCTION
 
 int main() {
 
-    data_inputs();
+    string dates[MAX];
+    string texts[MAX];
+
+    unsigned int seals[MAX] = {};
+    unsigned int prevSeals[MAX] = {};
+
+    int count = 0;
+
+    
+    // TASK 1: Testing the seal function
+
+    cout << "========== TASK 1: SEAL TESTING ==========\n";
+
+    cout << "\nSeal of Hello: "
+         << stamp_maker("Hello", GROUP_SEED);
+
+    cout << "\nSeal of Hellp: "
+         << stamp_maker("Hellp", GROUP_SEED);
+
+    cout << "\nSeal of hello: "
+         << stamp_maker("hello", GROUP_SEED);
+
+
+    cout << "\n\nComparison:\n";
+
+    cout << "The three sentences produce different seals because "
+         << "even a small change in characters changes the calculation.\n";
+
+    cout << "The function is deterministic, meaning the same sentence "
+         << "and seed will always produce the same seal.\n";
+
+
+    // TASK 2: MENU
+
+    int choice;
+
+    do {
+
+        cout << "\n\n========== SEALED DIARY ==========\n";
+
+        cout << "1. Add Entry\n";
+        cout << "2. Display All Entries\n";
+        cout << "3. Verify Diary (Task 3)\n";
+        cout << "4. Tamper with Entry (Task 4)\n";
+        cout << "5. Exit\n";
+
+        cout << "\nEnter your choice: ";
+        cin >> choice;
+
+
+        switch (choice) {
+
+            case 1:
+
+                addEntry(dates, texts, seals, prevSeals, count);
+
+                break;
+
+
+            case 2:
+
+                displayAll(dates, texts, seals, prevSeals, count);
+
+                break;
+
+
+            case 3:
+
+                cout << "\nVerification will be implemented in Task 3.\n";
+
+                break;
+
+
+            case 4:
+
+                cout << "\nTampering will be implemented in Task 4.\n";
+
+                break;
+
+
+            case 5:
+
+                cout << "\nExiting Sealed Diary. Goodbye!\n";
+
+                break;
+
+
+            default:
+
+                cout << "\nInvalid choice! Please enter 1 to 5.\n";
+        }
+
+    } while (choice != 5);
+
 
     return 0;
 }
