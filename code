@@ -19,6 +19,10 @@ bool verifyDiary(string dates[], string texts[],
 
 void tamperEntry(string texts[], int count); // Prototype to tamper with the content of the diary
 
+void repairChain(string dates[], string texts[],
+    unsigned int seals[], unsigned int prevSeals[], int count);  // Prototype for a temporary function used in task 4
+
+
 // MAIN FUNCTION
 
 int main() {
@@ -102,6 +106,7 @@ int main() {
         case 4:
 
             tamperEntry(texts, count);
+            // repairChain(dates, texts, seals, prevSeals, count);         // EXPERIMENT ONLY
 
             break;
 
@@ -300,4 +305,29 @@ void tamperEntry(string texts[], int count) {                           // Only 
 
     cout << "\nEntry " << entryNo << " has been tampered with.\n";      // Confirm the change
     cout << "Now run option 3 (Verify) to see which entry is flagged.\n";
+}
+
+// TASK 4 EXPERIMENT: repair the chain after tampering
+
+void repairChain(string dates[], string texts[],
+    unsigned int seals[], unsigned int prevSeals[], int count) {
+
+    int e;                                                              // Entry that was tampered with
+    cout << "Enter the tampered entry number: ";
+    cin >> e;
+
+    if (e < 1 || e > count) {                                           // Validate the entry number
+        cout << "Invalid entry number!\n";
+        return;
+    }
+
+    string combined = dates[e - 1] + texts[e - 1]
+        + to_string(prevSeals[e - 1]);                                  // Same combination used in addEntry()
+    seals[e - 1] = stamp_maker(combined, GROUP_SEED);                   // Compute the NEW seal for the edited entry
+
+    if (e < count) {                                                    // If there is a next entry
+        prevSeals[e] = seals[e - 1];                                    // Make its prevSeal match the new seal
+    }
+
+    cout << "Chain repaired. Now run Verify (option 3).\n";
 }
