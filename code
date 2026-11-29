@@ -1,14 +1,126 @@
-
 #include <iostream>
 #include <string>
 using namespace std;
 
-// Replace this with the actual sum of the last 4 digits
-// of every team member's ID.
-const unsigned int GROUP_SEED = 1234;
+const unsigned int GROUP_SEED = 1916;   // Declaring the seed as a global constant variable
 
-const int MAX = 10;
+const int MAX = 10;                     // Declaring the maximum length of the array as a global constant variable
 
+unsigned int stamp_maker(string, unsigned int); // Prototype for seal function
+
+void addEntry(string dates[], string texts[], unsigned int seals[],
+    unsigned int prevSeals[], int& count);  // Prototype for the add entry function
+
+void displayAll(string dates[], string texts[],
+    unsigned int seals[], unsigned int prevSeals[], int count); // Prototype to display all entries in the diary
+
+bool verifyDiary(string dates[], string texts[],      
+    unsigned int seals[], unsigned int prevSeals[],int count);  // Prototype to verify the seals in the diary
+
+// MAIN FUNCTION
+
+int main() {
+
+    string dates[MAX];
+    string texts[MAX];
+
+    unsigned int seals[MAX] = {};
+    unsigned int prevSeals[MAX] = {};
+
+    int count = 0;
+
+
+    // TASK 1: Testing the seal function
+
+    cout << "========== TASK 1: SEAL TESTING ==========\n";
+
+    cout << "\nSeal of Hello: "
+        << stamp_maker("Hello", GROUP_SEED);
+
+    cout << "\nSeal of Hellp: "
+        << stamp_maker("Hellp", GROUP_SEED);
+
+    cout << "\nSeal of hello: "
+        << stamp_maker("hello", GROUP_SEED);
+
+
+    cout << "\n\nComparison:\n";
+
+    cout << "The three sentences produce different seals because "
+        << "even a small change in characters changes the calculation.\n";
+
+    cout << "The function is deterministic, meaning the same sentence "
+        << "and seed will always produce the same seal.\n";
+
+
+    // TASK 2: MENU
+
+    int choice;
+
+    do {
+
+        cout << "\n\n========== SEALED DIARY ==========\n";
+
+        cout << "1. Add Entry\n";
+        cout << "2. Display All Entries\n";
+        cout << "3. Verify Diary (Task 3)\n";
+        cout << "4. Tamper with Entry (Task 4)\n";
+        cout << "5. Exit\n";
+
+        cout << "\nEnter your choice: ";
+        cin >> choice;
+
+
+        switch (choice) {
+
+        case 1:
+
+            addEntry(dates, texts, seals, prevSeals, count);
+
+            break;
+
+
+        case 2:
+
+            displayAll(dates, texts, seals, prevSeals, count);
+
+            break;
+
+
+        case 3:
+
+            if (count == 0) {                                           // Nothing to verify yet
+                cout << "\nNo records available to verify.\n";
+            }
+            else if (verifyDiary(dates, texts, seals, prevSeals, count)) {   // Run verification
+                cout << "\nDiary verified successfully! All entries are intact.\n";   // Everything passed
+            }
+
+            break;
+        case 4:
+
+            cout << "\nTampering will be implemented in Task 4.\n";
+
+            break;
+
+
+        case 5:
+
+            cout << "\nExiting Sealed Diary. Goodbye!\n";
+
+            break;
+
+
+        default:
+
+            cout << "\nInvalid choice! Please enter 1 to 5.\n";
+        }
+
+    } while (choice != 5);
+
+
+    return 0;
+}
 
 // TASK 1: SEAL FUNCTION
 
@@ -26,12 +138,11 @@ unsigned int stamp_maker(string str, unsigned int seed) {
     return stamp;
 }
 
-
 // TASK 2: ADD ENTRY FUNCTION
 
 void addEntry(string dates[], string texts[],
-              unsigned int seals[], unsigned int prevSeals[],
-              int &count) {
+    unsigned int seals[], unsigned int prevSeals[],
+    int& count) {
 
     if (count >= MAX) {
         cout << "\nDiary is full! Cannot add more entries.\n";
@@ -80,7 +191,7 @@ void addEntry(string dates[], string texts[],
 
     // Combining date, sentence and previous seal
     string combined = dates[count] + texts[count]
-                      + to_string(prevSeals[count]);
+        + to_string(prevSeals[count]);
 
     seals[count] = stamp_maker(combined, GROUP_SEED);
 
@@ -95,12 +206,11 @@ void addEntry(string dates[], string texts[],
     count++;
 }
 
-
 // DISPLAY ALL ENTRIES FUNCTION
 
 void displayAll(string dates[], string texts[],
-                unsigned int seals[], unsigned int prevSeals[],
-                int count) {
+    unsigned int seals[], unsigned int prevSeals[],
+    int count) {
 
     if (count == 0) {
         cout << "\nNo records available.\n";
@@ -125,105 +235,35 @@ void displayAll(string dates[], string texts[],
     }
 }
 
+// TASK 3: VERIFY DIARY FUNCTION
 
-// MAIN FUNCTION
+bool verifyDiary(string dates[], string texts[],                        // Arrays holding the diary data
+    unsigned int seals[], unsigned int prevSeals[],                     // Arrays holding the seals
+    int count) {                                                        // Number of entries stored
 
-int main() {
+    for (int i = 0; i < count; i++) {                                   // Check every entry from first to last
 
-    string dates[MAX];
-    string texts[MAX];
+        // (a) Recompute the seal from the stored text and previous seal
+        string combined = dates[i] + texts[i]
+            + to_string(prevSeals[i]);                                  // Same combination used in addEntry()
 
-    unsigned int seals[MAX] = {};
-    unsigned int prevSeals[MAX] = {};
+        unsigned int recomputed = stamp_maker(combined, GROUP_SEED);    // Calculate the seal again
 
-    int count = 0;
-
-    
-    // TASK 1: Testing the seal function
-
-    cout << "========== TASK 1: SEAL TESTING ==========\n";
-
-    cout << "\nSeal of Hello: "
-         << stamp_maker("Hello", GROUP_SEED);
-
-    cout << "\nSeal of Hellp: "
-         << stamp_maker("Hellp", GROUP_SEED);
-
-    cout << "\nSeal of hello: "
-         << stamp_maker("hello", GROUP_SEED);
-
-
-    cout << "\n\nComparison:\n";
-
-    cout << "The three sentences produce different seals because "
-         << "even a small change in characters changes the calculation.\n";
-
-    cout << "The function is deterministic, meaning the same sentence "
-         << "and seed will always produce the same seal.\n";
-
-
-    // TASK 2: MENU
-
-    int choice;
-
-    do {
-
-        cout << "\n\n========== SEALED DIARY ==========\n";
-
-        cout << "1. Add Entry\n";
-        cout << "2. Display All Entries\n";
-        cout << "3. Verify Diary (Task 3)\n";
-        cout << "4. Tamper with Entry (Task 4)\n";
-        cout << "5. Exit\n";
-
-        cout << "\nEnter your choice: ";
-        cin >> choice;
-
-
-        switch (choice) {
-
-            case 1:
-
-                addEntry(dates, texts, seals, prevSeals, count);
-
-                break;
-
-
-            case 2:
-
-                displayAll(dates, texts, seals, prevSeals, count);
-
-                break;
-
-
-            case 3:
-
-                cout << "\nVerification will be implemented in Task 3.\n";
-
-                break;
-
-
-            case 4:
-
-                cout << "\nTampering will be implemented in Task 4.\n";
-
-                break;
-
-
-            case 5:
-
-                cout << "\nExiting Sealed Diary. Goodbye!\n";
-
-                break;
-
-
-            default:
-
-                cout << "\nInvalid choice! Please enter 1 to 5.\n";
+        if (recomputed != seals[i]) {                                   // If it doesn't match the stored seal
+            cout << "\nVerification FAILED at entry " << i + 1 << endl; // Print the first bad entry number
+            cout << "Check failed: (a) the seal does not recompute correctly "
+                << "from the stored text and previous seal.\n";         // Print which check failed
+            return false;                                               // Stop at the first failure
         }
 
-    } while (choice != 5);
+        // (b) prevSeals[i] must equal seals[i-1] (does not apply to the first entry)
+        if (i > 0 && prevSeals[i] != seals[i - 1]) {                    // If the chain link is broken
+            cout << "\nVerification FAILED at entry " << i + 1 << endl; // Print the first bad entry number
+            cout << "Check failed: (b) the previous seal does not equal "
+                << "the seal of entry " << i << ".\n";                  // Print which check failed
+            return false;                                               // Stop at the first failure
+        }
+    }
 
-
-    return 0;
+    return true;                                                        // All entries passed both checks
 }
